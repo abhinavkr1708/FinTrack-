@@ -1,0 +1,96 @@
+{% extends "base.html" %} {% block title %}Dashboard - Expense Tracker{%
+endblock %} {% block content %}
+<div class="row mb-4">
+  <div class="col">
+    <h2 class="fw-bold">Welcome, {{ username }} 👋</h2>
+    <p class="text-muted">Here’s an overview of your spending.</p>
+  </div>
+</div>
+
+<!-- Suggestion Card -->
+{% if suggestions %}
+<div class="row mb-4">
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">💡 Suggestions</h5>
+        <ul class="mb-0">
+          {% for s in suggestions %}
+          <li>{{ s }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row">
+  <!-- Expenses Table -->
+  <div class="col-md-7 mb-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">📄 Recent Expenses</h5>
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exp in expenses %}
+            <tr>
+              <td>{{ exp.title }}</td>
+              <td>
+                <span class="badge bg-secondary">
+                  {{ exp.category.name if exp.category else 'Uncategorised' }}
+                </span>
+              </td>
+              <td>₹ {{ exp.amount }}</td>
+              <td>{{ exp.date }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted">
+                No expenses yet
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pie Chart -->
+  <div class="col-md-5 mb-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">📊 Spending by Category</h5>
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('categoryChart').getContext('2d');
+  const categoryChart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+          labels: {{ categories|tojson }},
+          datasets: [{
+              data: {{ totals|tojson }},
+              backgroundColor: [
+                  '#0d6efd','#198754','#dc3545','#ffc107','#6f42c1','#20c997','#fd7e14'
+              ]
+          }]
+      }
+  });
+</script>
+{% endblock %}
